@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10111b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NOVA AI">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>NOVA AI</title>
+<style>
+:root{color-scheme:dark;--bg:#10111b;--panel:#171927;--panel2:#202337;--line:#2b3047;--text:#f3f4fb;--muted:#a4a9bd;--accent:#9a83ff;--accent2:#5b8cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#30305b 0,#10111b 48%);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.7;min-height:100vh}
+.app{max-width:980px;margin:auto;min-height:100vh;display:flex;flex-direction:column;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);background:#151827dd;padding:12px 16px;border-radius:18px;position:sticky;top:10px;z-index:2;backdrop-filter:blur(12px)}
+.brand{display:flex;gap:11px;align-items:center}.logo{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#a58bff,#4d8dff);display:grid;place-items:center;font-weight:900;color:white;font-size:20px}.brand strong{font-size:19px;letter-spacing:.4px}.sub{font-size:12px;color:var(--muted);line-height:1.2}
+.actions{display:flex;gap:8px}button{font:inherit;cursor:pointer;border:1px solid var(--line);color:var(--text);background:var(--panel2);border-radius:12px;padding:9px 13px}button:hover{border-color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}
+main{flex:1;display:flex;flex-direction:column;gap:18px;padding:32px 0 20px}.welcome{text-align:center;margin:auto 0 8px}.orb{width:68px;height:68px;margin:0 auto 16px;border-radius:23px;background:linear-gradient(135deg,#a58bff,#4d8dff);display:grid;place-items:center;font-size:30px;box-shadow:0 12px 50px #7664ff44}.welcome h1{font-size:clamp(27px,5vw,39px);line-height:1.2;margin:0 0 8px;letter-spacing:-1px}.welcome p{color:var(--muted);margin:0}.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:22px auto 0}.suggestions button{font-size:13px;color:#d9dcf1}
+#chat{display:flex;flex-direction:column;gap:18px}.msg{display:flex;gap:12px;max-width:100%;align-items:flex-start}.avatar{width:34px;height:34px;flex:0 0 34px;border-radius:12px;display:grid;place-items:center;background:#282d45;font-weight:800;color:#c8c1ff}.user .avatar{background:#29446b;color:#d9e9ff}.bubble{min-width:0;max-width:calc(100% - 46px);padding:13px 17px;border:1px solid var(--line);border-radius:5px 17px 17px 17px;background:#191d2e;overflow-wrap:anywhere;white-space:pre-wrap;font-size:16px;line-height:1.75}.user{flex-direction:row-reverse}.user .bubble{background:#252a43;border-radius:17px 5px 17px 17px}.bubble strong{color:#fff}.bubble a{color:#a99aff}.typing{color:var(--muted);font-style:italic}
+.composer-wrap{position:sticky;bottom:0;padding:12px 0 4px;background:linear-gradient(transparent,#10111b 22%)}.composer{display:flex;gap:10px;align-items:flex-end;padding:10px;background:#191d2e;border:1px solid #363b58;border-radius:18px;box-shadow:0 10px 35px #0004}.composer textarea{flex:1;resize:none;max-height:180px;min-height:46px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;line-height:1.5;padding:9px}.send{background:linear-gradient(135deg,#957cff,#537fff);border:0;font-weight:700;padding:11px 17px}.hint{text-align:center;color:#858ba3;font-size:11px;margin-top:7px}
+.panel{display:none;margin:14px 0 0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}.panel.open{display:block}.panel h3{margin:0 0 10px}.panel label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}.panel input,.panel select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#101321;color:var(--text);font:inherit}.panel small{display:block;color:var(--muted);margin-top:8px}.status{font-size:12px;color:var(--muted);padding:0 5px}
+@media(max-width:600px){.app{padding:10px}.brand strong{font-size:17px}.actions button{padding:8px 10px}.bubble{font-size:15px;padding:11px 13px}main{padding-top:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo">N</div><div><strong>NOVA AI</strong><div class="sub">Your intelligent assistant</div></div></div>
+  <div class="actions"><button id="newChat" title="Start a new chat">＋ New chat</button><button id="settingsBtn" title="Settings">⚙</button></div>
+</header>
+
+<section class="panel" id="settings">
+  <h3>Settings</h3>
+  <label for="model">Gemini model</label>
+  <select id="model"><option value="gemini-2.5-flash">Gemini 2.5 Flash</option><option value="gemini-2.0-flash">Gemini 2.0 Flash</option></select>
+  <label for="apiKeyInput">Gemini API key</label>
+  <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Paste your Gemini API key">
+  <div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">
+    <button id="saveKeyBtn" type="button">Save API key</button>
+    <button id="clearKeyBtn" type="button">Remove key</button>
+  </div>
+  <small>Your key is saved only in this browser on this device. Do not share this app with your key saved.</small>
+  <small id="keyStatus">API key status: checking…</small>
+</section>
+
+<main>
+  <section class="welcome" id="welcome">
+    <div class="orb">✦</div>
+    <h1>What can I help you with?</h1>
+    <p>Ask a question, explore an idea, or get something done.</p>
+    <div class="suggestions">
+      <button data-prompt="Explain a difficult topic in simple steps.">Explain something</button>
+      <button data-prompt="Give me three creative ideas for a project.">Brainstorm ideas</button>
+      <button data-prompt="Help me write a clear and engaging message.">Help me write</button>
+    </div>
+  </section>
+  <section id="chat" aria-live="polite"></section>
+  <div class="status" id="status">Ready when you are.</div>
+</main>
+
+<div class="composer-wrap">
+  <div class="composer">
+    <textarea id="prompt" rows="1" placeholder="Message NOVA…" aria-label="Message NOVA"></textarea>
+    <button class="send" id="sendBtn">Send ↑</button>
+  </div>
+  <div class="hint">NOVA can make mistakes. Check important information.</div>
+</div>
+</div>
+<script>
+/* API key configuration: keep your key private. */
+let API_KEY = localStorage.getItem("nova_gemini_api_key") || "";
+
+const chat = document.getElementById("chat");
+const promptBox = document.getElementById("prompt");
+const sendBtn = document.getElementById("sendBtn");
+const statusEl = document.getElementById("status");
+const welcome = document.getElementById("welcome");
+const settings = document.getElementById("settings");
+const modelSelect = document.getElementById("model");
+let history = [];
+let busy = false;
+
+function addMessage(role, text) {
+  const row = document.createElement("div");
+  row.className = "msg " + role;
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = role === "user" ? "You" : "N";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+  row.append(avatar, bubble);
+  chat.appendChild(row);
+  row.scrollIntoView({behavior:"smooth",block:"end"});
+  return bubble;
+}
+function setBusy(value) {
+  busy = value;
+  sendBtn.disabled = value;
+  sendBtn.textContent = value ? "Thinking…" : "Send ↑";
+}
+async function sendMessage(text) {
+  text = text.trim();
+  if (!text || busy) return;
+  if (!API_KEY || API_KEY === "PASTE_YOUR_GEMINI_API_KEY_HERE") {
+    addMessage("assistant", "Your API key has not been added yet. Open Settings, paste your Gemini API key, and tap Save API key.");
+    return;
+  }
+  welcome.style.display = "none";
+  addMessage("user", text);
+  promptBox.value = "";
+  promptBox.style.height = "auto";
+  setBusy(true);
+  statusEl.textContent = "NOVA is thinking…";
+  const loading = addMessage("assistant", "Thinking…");
+  loading.classList.add("typing");
+  const model = modelSelect.value;
+  const contents = [...history, {role:"user",parts:[{text}]}];
+  try {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(API_KEY)}`, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        systemInstruction:{parts:[{text:"You are NOVA, a helpful, accurate, thoughtful AI assistant. Answer clearly and naturally. Use readable paragraphs, headings and numbered steps when useful. Explain difficult ideas simply. Be honest when uncertain, never invent sources, and ask a brief clarifying question when essential information is missing."}]},
+        contents,
+        generationConfig:{temperature:0.7,topP:0.9,maxOutputTokens:4096}
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      const detail = data?.error?.message || `Request failed (${response.status}).`;
+      throw new Error(detail);
+    }
+    const answer = (data.candidates?.[0]?.content?.parts || []).map(p=>p.text || "").join("").trim();
+    if (!answer) throw new Error("The model returned an empty response. Try sending your message again.");
+    loading.textContent = answer;
+    loading.classList.remove("typing");
+    history.push({role:"user",parts:[{text}]},{role:"model",parts:[{text:answer}]});
+    statusEl.textContent = "Response received.";
+  } catch (err) {
+    loading.textContent = "I couldn't connect to Gemini: " + err.message + "\n\nCheck that your API key is valid, the selected model is available to your key, and your internet connection is working.";
+    loading.classList.remove("typing");
+    statusEl.textContent = "Connection problem.";
+  } finally { setBusy(false); promptBox.focus(); }
+}
+sendBtn.addEventListener("click",()=>sendMessage(promptBox.value));
+promptBox.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage(promptBox.value)}});
+promptBox.addEventListener("input",()=>{promptBox.style.height="auto";promptBox.style.height=Math.min(promptBox.scrollHeight,180)+"px"});
+document.getElementById("newChat").addEventListener("click",()=>{history=[];chat.innerHTML="";welcome.style.display="block";statusEl.textContent="New conversation started.";promptBox.focus()});
+document.getElementById("settingsBtn").addEventListener("click",()=>settings.classList.toggle("open"));
+document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>{promptBox.value=b.dataset.prompt;sendMessage(promptBox.value)}));
+const apiKeyInput = document.getElementById("apiKeyInput");
+const keyStatus = document.getElementById("keyStatus");
+apiKeyInput.value = API_KEY;
+function updateKeyStatus() {
+  keyStatus.textContent = API_KEY
+    ? "API key status: saved on this device. Connection is checked when you send a message."
+    : "API key status: no key saved yet.";
+}
+document.getElementById("saveKeyBtn").addEventListener("click", () => {
+  const value = apiKeyInput.value.trim();
+  if (!value) { keyStatus.textContent = "Paste your API key first."; return; }
+  API_KEY = value;
+  localStorage.setItem("nova_gemini_api_key", value);
+  updateKeyStatus();
+});
+document.getElementById("clearKeyBtn").addEventListener("click", () => {
+  API_KEY = "";
+  apiKeyInput.value = "";
+  localStorage.removeItem("nova_gemini_api_key");
+  updateKeyStatus();
+});
+updateKeyStatus();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+
+</body>
+</html>
